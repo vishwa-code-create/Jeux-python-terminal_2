@@ -45,7 +45,7 @@ class Joueur:
 		self.actual_wave = 0
 
 	def to_db_score(self):
-		return {"player_name": self.name, "waves": self.waves}
+		return {"nom": self.name, "score": self.waves}
 
 
 def afficher_score(joueur):
@@ -76,7 +76,7 @@ def est_nom_valide(nom, db):
 
 
 def est_nom_unique(nom, db):
-	if db["scores"].find_one({"player_name": nom}):
+	if db["scores"].find_one({"nom": nom}):
 		return False
 	return True
 
@@ -421,13 +421,13 @@ def lancer_processus(choice, db):
 
 
 def get_sorted_scores(list_scores):
-	scores = sorted(list_scores, key=lambda x: x["waves"], reverse=True)
+	scores = sorted(list_scores, key=lambda x: x["score"], reverse=True)
 	return scores
 
 
 def afficher_scores(scores):
 	for score in scores:
-		print(f"{score['player_name']} : {score['waves']}")
+		print(f"{score['nom']} : {score['score']}")
 	sleep(0.5)
 
 
