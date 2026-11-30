@@ -9,6 +9,8 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.columns import Columns
 from rich.align import Align
+from game2 import Game
+
 
 
 TEAM_SIZE = 3
