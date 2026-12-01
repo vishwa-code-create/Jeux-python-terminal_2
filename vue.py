@@ -4,16 +4,15 @@ from rich.columns import Columns
 from rich.layout import Layout
 from typing import Callable
 from affichage import Affichage
-from models import SaveDB, ScoreDB
 
 
-OPTIONS_TOUR = ["Attaquer", "Utiliser un objet", "Passer"]
+OPTIONS_TOUR = ["Attaquer", "Utiliser un objet", "Passer", "Sauvegarder et quitter"]
 OPTIONS_ECRAN_TITRE = ["Nouvelle Partie",
                        "Charger Partie", "Leaderboard", "Quitter"]
 OPTIONS_GAME_OVER = ["Retour à l'écran titre", "Quitter"]
 
 
-def create_columns() -> Layout:
+def create_columns(cols) -> Layout:
 	layout = Layout()
 
 	# Ratios selon le nombre de colonnes (1, 2 ou 3)
@@ -29,10 +28,9 @@ def create_columns() -> Layout:
 	return layout
 
 
-def details_objet() -> str:
+def details_objet(objet) -> str:
 	lignes = [
 		objet.name,
-		objet.description,
 		f"Type : {objet.item_type}",
 		f"Rareté : {objet.rarity}",
 	]
@@ -41,9 +39,10 @@ def details_objet() -> str:
 	return "\n".join(lignes)
 
 
-def details_sauvegarde() -> str:
-	lignes = [f"Joueur : {sauvegarde.player_name}", f"Score : {sauvegarde.score}"]
-	lignes += ["", "Équipes"]
+def details_sauvegarde(sauvegarde) -> str:
+	lignes = [f"Joueur : {sauvegarde.player_name}", f"Score : {sauvegarde.score}",
+	          f"Vague : {sauvegarde.vague_actuelle}"]
+	lignes += ["", "Équipe"]
 	lignes += [f"{perso.name} - PV {perso.hp}" for perso in sauvegarde.equipe]
 	lignes += ["", "Monstres"]
 	lignes += [f"{monstre.name} - PV {monstre.hp}" for monstre in sauvegarde.monsters]
@@ -52,13 +51,13 @@ def details_sauvegarde() -> str:
 	return "\n".join(lignes)
 
 
-def VueInventaire() -> Callable:
+def VueInventaire(inventaire: List, team: List) -> Callable:
 	def create_details_info(index: int) -> str:
 		if not inventaire:
 			return "Inventaire vide"
 		return details_objet(inventaire[index])
 
-	def inner_VueInventaire():
+	def inner_VueInventaire(index: int):
 		selected_box = Affichage.create_select_box(
 			titre="Inventaire",
 			items=inventaire,
@@ -76,7 +75,7 @@ def VueInventaire() -> Callable:
 
 		)
 		Team = Affichage.create_info_box(
-			titre="Équipes",
+			titre="Équipe",
 			info="\n".join(str(member) for member in team),
 			box_color="green",
 			text_color="white"
@@ -91,7 +90,7 @@ def VueInventaire() -> Callable:
 	return inner_VueInventaire
 
 
-def VueSelectionCibleObjet() -> Callable:
+def VueSelectionCibleObjet(objet, team: List) -> Callable:
 	def inner_VueSelectionCibleObjet(index: int):
 
 		selected_box = Affichage.create_select_box(
@@ -117,7 +116,7 @@ def VueSelectionCibleObjet() -> Callable:
 	return inner_VueSelectionCibleObjet
 
 
-def VueTourJoueur() -> Callable:
+def VueTourJoueur(team: List, perso, ennemis: List) -> Callable:
 
 	def inner_VueTourJoueur(index: int):
 		selected_box = Affichage.create_info_box(
@@ -152,7 +151,7 @@ def VueTourJoueur() -> Callable:
 	return inner_VueTourJoueur
 
 
-def VueChoixCible() -> Callable:
+def VueChoixCible(team: List, perso, ennemis: List) -> Callable:
 	def inner_VueChoixCible(index: int):
 
 		PersoBox = Affichage.create_info_box(
@@ -187,7 +186,7 @@ def VueChoixCible() -> Callable:
 	return inner_VueChoixCible
 
 
-def VueInfoTour() -> Callable:
+def VueInfoTour(team: List, event: str, ennemis: List) -> Callable:
     def inner_VueInfoTour(index: int):
         team_box = Affichage.create_info_box(
             titre="Équipe",
@@ -219,7 +218,7 @@ def VueInfoTour() -> Callable:
     return inner_VueInfoTour
 
 
-def VueSelectionEquipe() -> Callable:
+def VueSelectionEquipe(team: List, listSelection: List) -> Callable:
     def inner_VueSelectionEquipe(index: int):
         team_box = Affichage.create_info_box(
             titre="Équipe",
@@ -260,7 +259,7 @@ def VueEcranTitre() -> Callable:
 	return inner_VueEcranTitre
 
 
-def VueLeaderboard() -> Callable:
+def VueLeaderboard(scores: List) -> Callable:
 	def inner_VueLeaderboard(index: int):
 		if scores:
 			info = "\n".join(
@@ -282,7 +281,7 @@ def VueLeaderboard() -> Callable:
 
 def VueGameOver() -> Callable:
 
-	def inner_VueGameOver():
+	def inner_VueGameOver(index: int):
 		return Affichage.create_select_box(
 			titre="Game Over",
 			items=OPTIONS_GAME_OVER,
@@ -295,13 +294,13 @@ def VueGameOver() -> Callable:
 	return inner_VueGameOver
 
 
-def VueChargerSauvegarde() -> Callable:
+def VueChargerSauvegarde(sauvegardes: List) -> Callable:
 	def create_details_info(index: int) -> str:
 		if not sauvegardes:
 			return "Aucune sauvegarde disponible"
 		return details_sauvegarde(sauvegardes[index])
 
-	def inner_VueChargerSauvegarde():
+	def inner_VueChargerSauvegarde(index: int):
 		selected_box = Affichage.create_select_box(
 			titre="Charger une sauvegarde",
 			items=[f"{save.player_name} - {save.score}" for save in sauvegardes],
