@@ -1,6 +1,7 @@
 from typing import List
 from character import Character
 from item import Item
+from db_sqlite import get_all_characters
 
 
 class Player:
@@ -13,10 +14,19 @@ class Player:
     def CreateTeam(self) -> None:
         """Permet de constituer l'équipe du joueur (3 personnages)."""
         self.team.clear()
+        heros_dispo = get_all_characters()
 
         for i in range(3):
-            nom_perso = input(f"Nom du personnage {i + 1} : ")
-            perso = Character(name=nom_perso)
+            for index, hero in enumerate(heros_dispo):
+                print(f"{index + 1}. {hero['name']} (PV: {hero['hp']} | ATK: {hero['attack']} | DEF: {hero['defense']})")
+            choix = int(input(f"Nom du personnage {i + 1} (numéro) : ")) - 1
+            hero_choisi = heros_dispo.pop(choix)
+            perso = Character(
+                name=hero_choisi["name"],
+                maxHp=hero_choisi["hp"],
+                attack=hero_choisi["attack"],
+                defense=hero_choisi["defense"],
+            )
             self.team.append(perso)
 
     def PickCharacter(self) -> Character:
