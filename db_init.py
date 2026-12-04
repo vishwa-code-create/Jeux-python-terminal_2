@@ -1,5 +1,6 @@
 import os
 import pymongo
+import sqlite3
 from model import *
 # Dictionnaire des personnages et leurs statistiques
 CharacterList = [CharacterDB.__dict__() for CharacterDB in [
