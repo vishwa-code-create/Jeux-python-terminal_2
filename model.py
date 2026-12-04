@@ -115,16 +115,9 @@ class ScoreDB:
         }
 
     @classmethod
-    def from_dict(cls, db: sqlite3.Connection, data: Dict[str, Any]) -> "CharacterSaveDB":
-        equip_rows = db.execute(
-            "SELECT i.name FROM items i JOIN save_character_equipements sce ON i.id = sce.item_id WHERE sce.save_character_id = ?",
-            (data["id"],)
-        ).fetchall()
-        return cls(
-            name=data["name"],
-            hp=data["hp"],
-            equipement=[Item.get_from_name(db, row["name"]) for row in equip_rows]
-        )
+    def from_dict(cls, data: Dict[str, Any]) -> "ScoreDB":
+        return cls(player_name=data["player_name"], score=data["score"])
+
 
     @classmethod
     def get_leaderboard(cls, db: sqlite3.Connection, limit: int = 10) -> List["ScoreDB"]:
@@ -150,13 +143,17 @@ class CharacterSaveDB:
         }
 
     @classmethod
-    def from_dict(cls, db, data: Dict[str, Any]) -> "CharacterSaveDB":
+    def from_dict(cls, db: sqlite3.Connection, data: Dict[str, Any]) -> "CharacterSaveDB":
+        equip_rows = db.execute(
+            "SELECT i.name FROM items i JOIN save_character_equipements sce ON i.id = sce.item_id WHERE sce.save_character_id = ?",
+            (data["id"],)
+        ).fetchall()
         return cls(
             name=data["name"],
             hp=data["hp"],
-            equipement=[Item.get_from_name(db, item_name)
-                        for item_name in data.get("equipement", [])]
+            equipement=[Item.get_from_name(db, row["name"]) for row in equip_rows]
         )
+
 
 
 @dataclass
